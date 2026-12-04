@@ -1,0 +1,22 @@
+indicator,period,denominator,events
+"Benzodiazepine, age >= 65 (Beers: avoid)",all,1145,190
+"Benzodiazepine, age >= 65 (Beers: avoid)",test,178,20
+NSAID when BP >= 160/100,all,1792,221
+NSAID when BP >= 160/100,test,290,34
+"NSAID without acid suppressant, age >= 65 (of NSAID users)",all,134,25
+"NSAID without acid suppressant, age >= 65 (of NSAID users)",test,25,6
+No antihypertensive when BP >= 160/100 (treatment gap),all,1519,624
+No antihypertensive when BP >= 160/100 (treatment gap),train,1179,503
+No antihypertensive when BP >= 160/100 (treatment gap),test,232,75
+No antidiabetic when glucose >= 300 PBS / >= 200 FBS (treatment gap),all,531,227
+No antidiabetic when glucose >= 300 PBS / >= 200 FBS (treatment gap),test,107,46
+"Statin when antidiabetic prescribed, age >= 40",all,541,25
+"Statin when antidiabetic prescribed, age >= 40",test,117,10
+Benzodiazepine without documented sleep or mood complaint (of benzodiazepine users),all,1890,1376
+Benzodiazepine without documented sleep or mood complaint (of benzodiazepine users),test,308,212
+Antimicrobial without documented infection-type complaint (of antimicrobial users),all,1294,562
+Antimicrobial without documented infection-type complaint (of antimicrobial users),test,236,179
+Acid suppressant without NSAID or GI complaint text,all,9921,1550
+Acid suppressant without NSAID or GI complaint text,test,2187,414
+>= 5 drugs (polypharmacy),all,13688,1261
+>= 5 drugs (polypharmacy),test,2732,249

@@ -1,0 +1,4 @@
+,All consultations,Consultations: train,Consultations: valid,Consultations: test
+Visits,"13,688","9,831","1,125","2,732"
+Patients,"10,601","7,482","1,027","2,205"
+Doctors,67,33,17,40

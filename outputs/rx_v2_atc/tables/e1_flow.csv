@@ -1,0 +1,7 @@
+step,records,patients
+prescriptions in database,14093,10938
+linked to a check-up,14074,10938
+check-up is an eligible adult NCD screening visit,13697,10601
+one consultation per visit (same-visit prescriptions merged),13688,10601
+  of which with an unresolved drug line (labels unknown unless positive),2254,2143
+  of which an earlier-day order created after the index check-up (excluded from history),41,38

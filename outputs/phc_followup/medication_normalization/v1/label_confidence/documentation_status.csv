@@ -1,0 +1,5 @@
+split,status,consultations
+test,documented_without_medication,603
+test,empty_prescription,10
+train,medication_in_advice_text,125
+valid,medication_in_advice_text,1

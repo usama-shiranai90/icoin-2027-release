@@ -1,0 +1,24 @@
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{Supported product} & \multicolumn{2}{c@{}}{Deferral required} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+Method & Correct $\uparrow$ & Wrong $\downarrow$ & Deferred $\downarrow$ & Accepted $\downarrow$ & Deferred $\uparrow$ \\
+\midrule
+\multicolumn{6}{@{}l}{\itshape A. Original lookup pilot (47 supported, 52 requiring deferral)} \\
+Catalogue matcher & \textbf{47} & \textbf{0} & \textbf{0} & \textbf{0} & \textbf{52} \\
+MedGemma alone & 41 & 6 & \textbf{0} & 46 & 6 \\
+\hspace{0.6em}+ product checks & 40 & \textbf{0} & 7 & \textbf{0} & \textbf{52} \\
+\hspace{0.6em}+ ATC check & 29 & \textbf{0} & 18 & \textbf{0} & \textbf{52} \\
+Qwen3.5-4B alone & 19 & \textbf{0} & 28 & 2 & 50 \\
+\hspace{0.6em}+ product checks & 18 & \textbf{0} & 29 & \textbf{0} & \textbf{52} \\
+\hspace{0.6em}+ ATC check & 10 & \textbf{0} & 37 & \textbf{0} & \textbf{52} \\
+\midrule
+\multicolumn{6}{@{}l}{\itshape B. Author-reviewed brand families (9 supported, 2 requiring deferral)} \\
+Catalogue matcher & 7 & \textbf{0} & 2 & \textbf{0} & \textbf{2} \\
+Field check alone & 3 & \textbf{0} & 6 & \textbf{0} & \textbf{2} \\
+MedGemma 1.5 alone & 7 & \textbf{0} & 2 & 1 & 1 \\
+\hspace{0.6em}+ field check & 3 & \textbf{0} & 6 & \textbf{0} & \textbf{2} \\
+MedPsy alone & \textbf{9} & \textbf{0} & \textbf{0} & 2 & 0 \\
+\hspace{0.6em}+ field check & 3 & \textbf{0} & 6 & \textbf{0} & \textbf{2} \\
+\bottomrule
+\end{tabular*}

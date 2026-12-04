@@ -1,0 +1,11 @@
+{
+  "ruleset_version": "bd-hearts-fig1-v1.2",
+  "ha1_assessable_prescription_timing": {
+    "assessable": 1404,
+    "any_linked_prescription_created_another_day": 375
+  },
+  "ha2_step1_matches": {
+    "ingredient_pattern": 132,
+    "no_earlier_recorded_raised_reading": 112
+  }
+}

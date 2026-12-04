@@ -1,0 +1,5 @@
+arm,contrast,score,difference,low,high
+char_lightgbm,label_effect_archived_fit,macro_auprc,-0.005729676625327973,-0.009627689522533386,-0.0017997105823801297
+char_lightgbm,refit_effect_revised_labels,macro_auprc,-0.00021422480253235898,-0.004713602332455688,0.0027700499481639273
+rxformer,label_effect_archived_fit,macro_auprc,-0.006703942594416756,-0.010221330113747991,-0.003136506120459464
+rxformer,refit_effect_revised_labels,macro_auprc,-0.0009121576198893866,-0.004589478087838547,0.004463365159512534

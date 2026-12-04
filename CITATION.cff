@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "Please cite the ICOIN 2027 paper when using this research code."
+type: software
+title: "Research code for Beyond Prediction: Auditing Prescription Appropriateness in Telehealth System"
+authors:
+  - family-names: Bukhari
+    given-names: Syed Usama Hussain Shah
+  - family-names: Chowdhury
+    given-names: Md Jobayer Hossain
+  - family-names: Ahmed
+    given-names: Ashir
+license: MIT
+preferred-citation:
+  type: conference-paper
+  title: "Beyond Prediction: Auditing Prescription Appropriateness in Telehealth System"
+  authors:
+    - family-names: Bukhari
+      given-names: Syed Usama Hussain Shah
+    - family-names: Chowdhury
+      given-names: Md Jobayer Hossain
+    - family-names: Ahmed
+      given-names: Ashir
+  conference:
+    name: ICOIN 2027
+  year: 2027

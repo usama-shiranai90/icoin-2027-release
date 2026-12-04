@@ -1,0 +1,10 @@
+{
+  "chronology": {
+    "last_order_crosses_partition_period": {
+      "train": 45,
+      "valid": 1,
+      "test": 0
+    },
+    "boundary_consultations_excluded": true
+  }
+}

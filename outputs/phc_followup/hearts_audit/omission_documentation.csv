@@ -1,0 +1,3 @@
+mapping,rule,period,flagged,assessable,flagged_documented_without_medication,flagged_medication_in_advice_text,flagged_empty_prescription,with_lines_flagged,with_lines_assessable
+initial,antihypertensive,all,624,1519,187,36,1,400,1295
+initial,antidiabetic,all,227,531,134,9,0,84,388

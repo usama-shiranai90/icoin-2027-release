@@ -1,0 +1,5 @@
+task,query_set,method,queries,top1
+rxnorm_ingredient,natural_alias,char_tfidf,81,0.888889
+rxnorm_ingredient,natural_alias,sapbert,81,0.987654
+catalogue_product,natural_alias,char_tfidf,52,0.923077
+catalogue_product,natural_alias,sapbert,52,0.307692

@@ -1,0 +1,7 @@
+{
+  "selected_arm": "char_lightgbm",
+  "encoder_subset": [
+    "hf_frozen",
+    "hf_lora_r8"
+  ]
+}

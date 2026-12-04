@@ -1,0 +1,28 @@
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrcrrlrr@{}}
+\toprule
+& & \multicolumn{2}{c}{RxFormer} & EBM & \multicolumn{2}{c}{RxFormer attribution} & Physician \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-5}\cmidrule(lr){6-7}\cmidrule(l){8-8}
+Drug class & Positive / known & AUROC $\uparrow$ (95\% CI) & AP $\uparrow$ & AUROC $\uparrow$ & Leading input & Share (\%) & MOR \\
+\midrule
+Acid suppressant & 794 / 2,435 & \textbf{0.825} (0.806--0.844) & 0.717 & 0.750 & Complaint text & 70 & 3.06 \\
+Calcium/vitamin D & 462 / 2,316 & \textbf{0.783} (0.757--0.806) & 0.512 & 0.708 & Complaint text & 58 & 2.93 \\
+Antihypertensive & 376 / 2,302 & \textbf{0.926} (0.913--0.939) & 0.704 & 0.923 & Vital signs & 47 & 2.48 \\
+Iron/folate & 365 / 2,276 & 0.954 (0.945--0.963) & 0.796 & \textbf{0.957} & Laboratory values & 33 & 2.54 \\
+Vitamin B/multivitamin & 360 / 2,316 & \textbf{0.809} (0.784--0.835) & 0.481 & 0.765 & Complaint text & 57 & 2.72 \\
+NSAID & 318 / 2,314 & \textbf{0.921} (0.903--0.939) & 0.663 & 0.873 & Complaint text & 74 & 3.19 \\
+Benzodiazepine & 308 / 2,292 & \textbf{0.851} (0.829--0.875) & 0.562 & 0.849 & Complaint text & 43 & 2.63 \\
+Antimicrobial & 236 / 2,276 & 0.790 (0.761--0.815) & 0.323 & \textbf{0.835} & Complaint text & 65 & 2.48 \\
+Paracetamol & 224 / 2,288 & \textbf{0.883} (0.858--0.907) & 0.565 & 0.844 & Complaint text & 72 & 2.69 \\
+Antidiabetic & 218 / 2,299 & \textbf{0.957} (0.945--0.969) & 0.696 & 0.947 & Complaint text & 37 & 2.43 \\
+Antihistamine/respiratory & 213 / 2,311 & \textbf{0.907} (0.879--0.931) & 0.749 & 0.849 & Complaint text & 79 & 1.75 \\
+Muscle relaxant/neuropathic & 152 / 2,279 & \textbf{0.887} (0.859--0.912) & 0.391 & 0.841 & Complaint text & 72 & 3.66 \\
+GI motility & 135 / 2,274 & \textbf{0.885} (0.846--0.920) & 0.552 & 0.856 & Complaint text & 66 & 2.05 \\
+Statin & 117 / 2,254 & \textbf{0.904} (0.869--0.934) & 0.367 & 0.874 & Laboratory values & 45 & 3.08 \\
+Antidepressant & 70 / 2,253 & \textbf{0.802} (0.746--0.844) & 0.174 & 0.781 & Complaint text & 48 & 3.15 \\
+Propranolol & 59 / 2,245 & 0.816 (0.760--0.872) & 0.267 & \textbf{0.825} & Complaint text & 55 & 2.87 \\
+Antivertigo & 58 / 2,246 & \textbf{0.891} (0.836--0.940) & 0.427 & 0.886 & Complaint text & 71 & 3.60 \\
+Antiplatelet/nitrate & 13 / 2,240 & 0.886 (0.820--0.942) & 0.065 & \textbf{0.895} & Complaint text & 40 & 3.56 \\
+\midrule
+All 18 classes, macro-average & 4,478 / 41,216 & \textbf{0.871} (0.863--0.879) & 0.501 & 0.848 & Complaint text & 55 & -- \\
+\bottomrule
+\end{tabular*}

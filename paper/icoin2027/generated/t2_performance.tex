@@ -1,0 +1,30 @@
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+& \multicolumn{1}{c}{Validation} & \multicolumn{3}{c}{Test, 2017--2025} \\
+\cmidrule(lr){2-2}\cmidrule(l){3-5}
+Model & \makecell[r]{Macro-\\AP $\uparrow$} & \makecell[r]{Macro-\\AP $\uparrow$} & \makecell[r]{Macro-\\AUROC $\uparrow$} & \makecell[r]{Brier\\score $\downarrow$} \\
+\midrule
+\multicolumn{5}{@{}l}{\itshape Reference and structured inputs} \\
+Class prevalence & 0.149 & 0.106 & 0.500 & 0.091 \\
+Logistic regression & 0.332 & 0.269 & 0.698 & 0.080 \\
+RxFormer, no text & 0.319 & 0.289 & 0.741 & 0.078 \\
+\addlinespace[2pt]
+\multicolumn{5}{@{}l}{\itshape Structured inputs and complaint text} \\
+Logistic, n-grams & 0.505 & 0.461 & 0.840 & 0.068 \\
+BiLSTM & 0.517 & 0.464 & 0.847 & 0.066 \\
+BiomedBERT, frozen & 0.518 & 0.469 & 0.848 & 0.067 \\
+BiomedBERT, LoRA & 0.530 & 0.473 & 0.841 & 0.067 \\
+RxFormer & 0.546 & 0.491 & 0.860 & \textbf{0.063} \\
+LightGBM, n-grams & \textbf{0.556} & \textbf{0.500} & \textbf{0.868} & 0.064 \\
+\midrule
+\multicolumn{5}{@{}l}{\itshape Exploratory, on a test period examined earlier} \\
+LightGBM + RxFormer & 0.566 & 0.506 & 0.870 & 0.062 \\
+LightGBM, refitted & 0.555 & 0.502 & 0.869 & 0.064 \\
+\midrule
+\itshape Difference (95\% CI) & \multicolumn{2}{r}{Macro-AP} & \multicolumn{2}{r@{}}{Macro-AUROC} \\
+LightGBM $-$ RxFormer & \multicolumn{2}{r}{0.009 ($-$0.004 to 0.019)} & \multicolumn{2}{r@{}}{0.008 (0.001 to 0.013)} \\
+LightGBM $-$ logistic & \multicolumn{2}{r}{0.039 (0.026 to 0.053)} & \multicolumn{2}{r@{}}{0.028 (0.020 to 0.038)} \\
+RxFormer $-$ LoRA & \multicolumn{2}{r}{0.018 (0.004 to 0.033)} & \multicolumn{2}{r@{}}{0.020 (0.012 to 0.027)} \\
+RxFormer $-$ no text & \multicolumn{2}{r}{0.202 (0.187 to 0.219)} & \multicolumn{2}{r@{}}{0.119 (0.108 to 0.132)} \\
+\bottomrule
+\end{tabular*}

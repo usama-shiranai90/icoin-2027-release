@@ -1,0 +1,5 @@
+arm,measure,numerator,denominator,ci95_high
+A0n_no_llm_normalised,"correct acceptance, answerable cases",47.0,47,1.0
+A1_extractor,"false acceptance, all test cases",52.0,99,0.6208
+A2_extractor_det_verifier,"false acceptance, all test cases",0.0,99,0.0374
+A3_extractor_det_llm_verifier,LLM verifier catch rate alone (A1 errors not judged supported),0.0,52,0.0688

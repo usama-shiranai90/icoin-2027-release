@@ -1,0 +1,10 @@
+arm,split,macro_auprc
+prevalence,test,0.1064244563924305
+structured_logistic,test,0.26933014464537686
+char_logistic,test,0.4598272451231573
+char_lightgbm,test,0.5016679636778383
+rxformer,test,0.49293395268311435
+rxformer_no_text,test,0.283754665465306
+bilstm,test,0.4647278967292212
+hf_frozen,test,0.4674599346708523
+hf_lora_r8,test,0.47372595246771376

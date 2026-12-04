@@ -1,0 +1,4 @@
+measure,before,after
+Named medication lines,30216,30216
+Named lines with an ATC study class,27546,28121
+Consultations with any unresolved medication line,2254,1791

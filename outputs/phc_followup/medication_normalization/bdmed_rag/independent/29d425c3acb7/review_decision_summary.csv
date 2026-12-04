@@ -1,0 +1,13 @@
+method,stratum,n,correct_product,other_serial_on_answerable,false_accept_on_abstention,deferred
+study_normalized_rule,must_defer,2,0,0,0,2
+study_normalized_rule,supported,9,7,0,0,2
+explicit_fields_only,must_defer,2,0,0,0,2
+explicit_fields_only,supported,9,3,0,0,6
+medgemma1.5:4b,must_defer,2,0,0,1,1
+medgemma1.5:4b,supported,9,7,0,0,2
+medgemma1.5:4b_checked,must_defer,2,0,0,0,2
+medgemma1.5:4b_checked,supported,9,3,0,0,6
+hf.co/qvac/MedPsy-4B-GGUF:q4_k_m-imat,must_defer,2,0,0,2,0
+hf.co/qvac/MedPsy-4B-GGUF:q4_k_m-imat,supported,9,9,0,0,0
+hf.co/qvac/MedPsy-4B-GGUF:q4_k_m-imat_checked,must_defer,2,0,0,0,2
+hf.co/qvac/MedPsy-4B-GGUF:q4_k_m-imat_checked,supported,9,3,0,0,6

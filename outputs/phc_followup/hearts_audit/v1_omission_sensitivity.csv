@@ -1,0 +1,4 @@
+rule,period,published_flagged,published_assessable,v1_flagged,v1_assessable,flag_removed,flag_added,entered_assessable,left_assessable
+antihypertensive,all,624,1519,638,1602,0,0,87,4
+antidiabetic,all,227,531,230,551,0,0,20,0
+statin,all,516,541,549,574,0,0,33,0

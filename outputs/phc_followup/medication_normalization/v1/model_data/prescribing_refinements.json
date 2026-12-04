@@ -1,0 +1,51 @@
+{
+  "bootstrap_patient_draws": 1000,
+  "seeds": [
+    2026,
+    2027,
+    2028,
+    2029,
+    2030
+  ],
+  "evaluation_previously_examined": true,
+  "average_weights": [
+    0.5,
+    0.5
+  ],
+  "evaluation_visits": 2732,
+  "evaluation_patients": 2205,
+  "scores": {
+    "equal_average": {
+      "valid": {
+        "macro_auprc": 0.565823383582047
+      },
+      "test": {
+        "macro_auprc": 0.5063716985276785,
+        "macro_auroc": 0.8698450791372876,
+        "brier": 0.062407829044939585
+      }
+    },
+    "advice_labels_unknown": {
+      "valid": {
+        "macro_auprc": 0.5551176750507296
+      },
+      "test": {
+        "macro_auprc": 0.5016399556802381,
+        "macro_auroc": 0.8688021642355259,
+        "brier": 0.06375789570414823
+      }
+    }
+  },
+  "test_macro_ap_contrasts": {
+    "equal_average": {
+      "difference": 0.006530353528399868,
+      "low": 0.0004120789336518509,
+      "high": 0.014011210606462647
+    },
+    "advice_labels_unknown": {
+      "difference": 0.0017986106809594893,
+      "low": -0.001118861104783403,
+      "high": 0.007369105667322867
+    }
+  }
+}

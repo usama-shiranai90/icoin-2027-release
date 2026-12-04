@@ -1,0 +1,4 @@
+class,stratum,signed_top_group_agreement,arm
+All classes,known,0.6874623681403342,rxformer
+All classes,known,0.8777835723598435,hf_lora_r8
+All classes,known,0.862959577372826,char_lightgbm

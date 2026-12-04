@@ -1,0 +1,383 @@
+% ICOIN 2027 camera-ready revision of submitted.tex (IEEE conference format, at most 6 pages).
+% scripts/prepare.py generates the four study tables from their underlying analysis results.
+% scripts/check_numbers.py links numerical claims to the saved study outputs in TRACEABILITY.md.
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{makecell}
+\usepackage{url}
+\renewcommand{\UrlBigBreaks}{}  % keep https:// together
+\renewcommand{\UrlNoBreaks}{\do\(\do\[\do\{\do\<\do\:}
+\usepackage{microtype}
+\graphicspath{{figures/}}
+\setlength{\dbltextfloatsep}{9pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{11pt plus 2pt minus 2pt}
+
+% Match the PDF version of the supplied vector artwork.
+\ifdefined\pdfminorversion
+  \pdfminorversion=7
+\fi
+
+\begin{document}
+\bstctlcite{IEEEexample:BSTcontrol}
+
+\title{Beyond Prediction: Auditing Prescription Appropriateness in Telehealth System}
+
+
+\author{Syed Usama Hussain Shah Bukhari\IEEEauthorrefmark{1},
+Md Jobayer Hossain Chowdhury\IEEEauthorrefmark{1}, and Ashir Ahmed\IEEEauthorrefmark{1}\\
+\IEEEauthorrefmark{1}Faculty of Information Science and Electrical Engineering,
+Kyushu University, Fukuoka 819-0395, Japan}
+
+
+\maketitle
+
+\begin{abstract}
+Telehealth records often contain local drug names and incomplete treatment histories. We examined how these gaps affect
+the interpretation of prescribing in 13,688 consultations from Bangladesh's Portable Health Clinic. We linked medicines
+to ingredients and drug classes, audited the records against prescribing criteria and trained RxFormer, a Transformer, to
+predict 18 recorded classes while masking unknown labels. Of assessable visits with markedly elevated blood pressure,
+41.1\% had no recorded antihypertensive. The share was 39.8\% after we extended the drug mapping and 30.9\% when we
+instead counted only visits with a medication line. No visit assessable under both mappings changed flag status. In a
+retrospective comparison with the Bangladesh HEARTS hypertension protocol, 148 of 1,357 starting regimens matched the
+ingredient pattern. Requiring a prior high reading for step~1 reduced this to 36. RxFormer achieved a macro-averaged area
+under the receiver operating characteristic curve of 0.871 in chronological testing. With revised labels and separate
+patients across periods, RxFormer scored 0.860 and LightGBM scored 0.868. Removing complaint text reduced RxFormer's
+macro-averaged average precision by 0.202. In a separate medication lookup experiment, the MedPsy language model identified
+all nine supported products but also selected products in both cases requiring deferral. These findings support
+retrospective review of prescribing and show why uncertain medication identities and missing history must remain visible
+to reviewers.
+\end{abstract}
+
+\begin{IEEEkeywords}
+potentially inappropriate prescribing, telehealth networks, drug identification, language models, explainable AI
+\end{IEEEkeywords}
+
+%======================================================================================================================
+\section{Introduction}
+%======================================================================================================================
+In Bangladesh's Portable Health Clinic (PHC), health workers send screening records over the mobile network to a central
+server, where remote physicians consult and prescribe~\cite{islammaruf2021phc}. Medication-recommendation models learn
+from past prescriptions~\cite{yang2021safedrug}. Their scores measure agreement with them and cannot show whether treatment
+was appropriate.
+
+We look beyond prediction. A server-side service first audits stored prescriptions against explicit criteria for
+potentially inappropriate prescribing (PIP)~\cite{beers2023,omahony2023stopp}. It then models recorded prescribing and
+explains which inputs drive the predictions. A separate experiment tests when a recorded medicine can be matched to a
+registered product. Our contributions are threefold.
+\begin{enumerate}[\setlength{\IEEElabelindent}{0pt}]
+\setlength{\itemsep}{0pt}
+\setlength{\topsep}{2pt}
+\item \emph{Medication identification and prescribing assessment.} We link local prescriptions to ingredients, RxNorm and
+WHO Anatomical Therapeutic Chemical (ATC) classes across 13,688 teleconsultations. We show how unresolved products change
+which visits can be assessed and how earlier blood-pressure records affect comparisons with the Bangladesh HEARTS protocol.
+\item \emph{Explainable modelling of prescribing practice.} We evaluate RxFormer for 18 recorded drug classes under
+chronological and patient-separated testing. We quantify the contribution of complaint text, test explanations by
+withholding ranked inputs and measure prescribing variation across physicians after adjustment for recorded case mix.
+\item \emph{Evidence-checked medication retrieval.} We separate medication retrieval from the decision to accept a match.
+A controlled pilot and an author-reviewed set of additional brand families show when language models recover valid products
+and when incomplete records require deferral.
+\end{enumerate}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{framework/artwork/framework-prescribing.pdf}
+\input{diagram/caption.tex}
+\label{fig:framework}
+\end{figure*}
+
+%======================================================================================================================
+\section{Related Work}
+%======================================================================================================================
+The Beers Criteria~\cite{beers2023} and STOPP/START version 3~\cite{omahony2023stopp} identify potentially unsuitable
+medicines and treatment omissions in older adults, but judging a flag requires clinical context. Hybrid models prioritise
+hospital prescriptions for pharmacist review~\cite{corny2020hybrid}. Some saliency maps barely change when model weights
+are randomised~\cite{adebayo2018sanity}, and attention weights can disagree with other measures of input
+importance~\cite{jain2019attention}. We therefore compared integrated gradients~\cite{sundararajan2017ig} with Shapley
+values, TreeSHAP~\cite{lundberg2020treeshap} and attention, and tested the effect of withholding highly ranked inputs.
+
+%======================================================================================================================
+\section{System and Data}
+%======================================================================================================================
+\subsection{Telehealth system and cohort}
+We evaluated the audit offline. It reads the measurements, complaints and prescriptions stored on the central server
+(Fig.~\ref{fig:framework}) and adds no field traffic. The median consultation record is 447\,bytes as JSON and 273\,bytes
+compressed.
+
+Of 14,093 prescriptions, 14,074 were linked to a check-up and 13,697 to an eligible adult screening visit for
+non-communicable disease. Merging prescriptions written for the same visit left 13,688 consultations of 10,601
+patients by 67 physicians. Consultations were split by date into training (2012--2015, 9,831), validation (2016,
+1,125) and test (2017--2025, 2,732) periods. Of the test consultations, 2,003 (73.3\%) were by physicians who never prescribed
+in the training period. Missing adult height and smoking status were completed from the same patient's earlier
+visits only, and medication history excluded earlier orders created after the index check-up (41 consultations).
+Smoking status was missing for 1\% of training and 79\% of test consultations.
+
+\subsection{Drug classes}\label{sec:classes}
+We matched recorded brands, forms and strengths to ingredients using manufacturer, regulator and Bangladeshi index records.
+We linked supported ingredients to RxNorm and assigned study classes from WHO ATC codes, including
+combinations~\cite{nlmrxnorm,whoatc}. The initial AI-assisted mapping classified 27,546 of 30,216 named drug lines (91.2\%),
+with exact formulation matches for 57.5\%. A blinded second AI review of a random 20\% of brands gave Cohen's $\kappa$ of
+0.98 for active-moiety identification. The 2,254 consultations with an unresolved line kept their supported positive labels.
+Their other labels were unknown for training and evaluation. All 18 classes had at least 100 training and 10 validation
+positives.
+
+We then sought additional product information. We found evidence for 700 lines and withdrew class assignments for 125 lines
+whose cited formulation conflicted with the record. The expanded mapping assigned an ATC class to 28,121 lines (93.1\%) and
+left 1,791 consultations with an unresolved line. Exact-formulation evidence supported 18,079 lines (59.8\%), and 10,042
+classified lines inherited a class from a product matched by brand alone or by brand and form. Tables~\ref{tab:criteria}
+and~\ref{tab:classes} use the initial mapping. The HEARTS analysis and Table~\ref{tab:performance} use the expanded mapping.
+
+%======================================================================================================================
+\section{Methods}
+%======================================================================================================================
+\subsection{Prescribing quality indicators}
+PIP covers the use of a potentially unsuitable drug and the omission of a treatment that may be indicated.
+Table~\ref{tab:criteria} applies explicit criteria for both and separately counts medication burden.
+Complaint rules use 28 negation-aware concepts linked to ICPC-2~\cite{icpc2} and ICD-10. Each denominator includes only
+assessable visits. An unresolved drug line precludes an omission flag, whereas a visit with no medication line is assessable
+and can be flagged. A supported drug label can establish exposure. We report 95\% Wilson intervals.
+
+The Bangladesh HEARTS protocol, which most visits predate, starts amlodipine 5\,mg, then adds losartan 50\,mg and hydrochlorothiazide 12.5\,mg. It
+starts at step 2 at 160/100\,mmHg or higher and avoids ACE inhibitors and angiotensin receptor blockers when pregnancy is
+possible~\cite{abrar2024heartsbd}. We used expanded medication labels and abstained when a required field or treatment
+history was missing. Step 1 calls for a repeat reading after 2 weeks at 140--159/90--99\,mmHg. As a proxy, we required an earlier high PHC reading, whose timing varied.
+
+\begin{table}[t]
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{Prescribing indicators in the PHC cohort, 2012--2025}
+\label{tab:criteria}
+\input{generated/t1_criteria.tex}
+\par\smallskip
+\begin{minipage}{\columnwidth}\scriptsize
+$N$ counts assessable consultations for each rule. For the first two omissions it includes visits with no medication line.
+Drug classes follow the initial ATC mapping. SBP and DBP denote systolic and diastolic blood pressure. PPG and FPG denote
+post-prandial and fasting glucose.
+\end{minipage}
+\end{table}
+
+\subsection{Model of recorded prescribing}
+Inputs included demographics, vitals, laboratory values, complaints with drug names masked and prior PHC medicines. We
+excluded triage colour and physician identity. RxFormer encodes 40 tabular fields with value or missing tokens and up to 40
+complaint tokens with positional embeddings. A two-layer Transformer (width 64, four heads) combines them. Drug-class
+queries attend to each other and the record. We used AdamW, binary cross-entropy over known labels, validation average precision for epoch selection and the mean logit across five seeds. Complaint notes lacked a verified pre-order timestamp, so we also
+trained RxFormer without them.
+
+We averaged area under the receiver operating characteristic curve (AUROC) and average precision (AP) equally across
+classes and calculated Brier scores over known labels. We \mbox{resampled} patients for 95\% intervals (1,000 resamples, paired for
+differences). The \emph{chronological} evaluation splits visits by date and uses the initial
+mapping. Its comparators were a BiLSTM on the same inputs, logistic regression and LightGBM~\cite{ke2017lightgbm} with TF-IDF
+text, and an Explainable Boosting Machine (EBM)~\cite{lou2013ebm} with complaint concepts. LightGBM used preset or tuned parameters (16 validation trials).
+
+The \emph{patient-separated} evaluation uses the expanded mapping and keeps each patient's visits only in their latest
+period (9,648 training, 1,050 validation and 2,732 test consultations). Labels, medication history, training visits and
+text processing differ from the chronological evaluation, so scores are not comparable across the two. Using five seeds, we fitted RxFormer, the BiLSTM, LightGBM with character 3--5-gram TF-IDF and a BiomedBERT complaint
+encoder~\cite{gu2022pubmedbert}, frozen or with low-rank adapters (LoRA) of rank 8 selected on
+validation~\cite{hu2022lora}. Logistic regression used structured inputs with or without the n-grams. A sensitivity refit
+excluded the 45 training and 1 validation consultations whose recorded orders were created after their period's cutoff. Two
+exploratory analyses reused the test period after we had examined it: an equal-weight average of the two leading validation
+models, and LightGBM refitted with advice-only orders marked unknown.
+
+\subsection{Explanations and physician variation}
+Integrated gradients (IG, 24 steps) assign the change in the mean ensemble logit to inputs relative to a masked baseline. Exact Shapley values allocate that change across five input groups by evaluating all 32
+combinations of demographics, vital signs, laboratory values, complaints and medication history. We withheld
+top-ranked tokens and compared IG before and after random initialisation for four classes.
+
+For each class, mixed-effects logistic regression with a physician random intercept (48 physicians with
+$\geq$20 consultations) adjusts for age, sex, blood pressure, glucose, BMI, year, earlier treatment
+and nine complaint concepts. The median odds ratio (MOR) is the typical difference in prescribing
+odds between two physicians for the same recorded case mix~\cite{merlo2006mor}.
+
+\subsection{Medication lookup with local language models}
+For each pilot query we retrieved up to five BDMedData records~\cite{absar2026bdmeddata}.
+MedGemma~\cite{sellergren2026medgemma} and Qwen3.5-4B~\cite{qwen2026qwen35card} proposed a product and quoted its evidence.
+Code checked the quotation, formulation, RxNorm ingredients and, optionally, the ATC code. The catalogue rule
+normalised names, forms and strengths. We fixed prompts before testing and added conflicts to selected queries.
+Full-registry searches compared the original lookup, OpenMed vectors~\cite{openmed2026evidence} and spelling with
+formulation fields.
+
+We selected one recorded variant per additional brand family, prioritising frequent entries and excluding families already compared. Two authors verified AI-assisted readings of manufacturer documents and the Bangladesh National
+Formulary~\cite{dgda2019bdnf}. We linked each supported formulation to all matching registrations before scoring. The routed
+search used spelling and formulation fields for a known brand family and vector search otherwise. MedGemma 1.5 and
+MedPsy~\cite{google2026medgemma15,qvac2026medpsy} saw the entry and up to five candidates. The field check required an explicit
+strength and one matching registration.
+
+%======================================================================================================================
+\section{Results}
+%======================================================================================================================
+\subsection{Prescribing quality findings}
+The antihypertensive omission flag fell from 42.7\% of assessable visits in 2012--2015 to 32.3\% in 2017--2025
+(Table~\ref{tab:criteria}). Of the 624 flagged visits, 224 had no medication line. Among these, 187 documented advice, tests
+or a referral, 36 gave a dose form, strength or schedule only in the advice text, and one was empty. At visits with at least
+one medication line, the flag applied to 400/1,295 (30.9\%) for blood pressure and 84/388 (21.6\%) for glucose.
+
+A statin was recorded at \mbox{25 of 541} visits
+(4.6\%) of patients aged 40 or older with a recorded antidiabetic and no unresolved line. Judging these visits would need information on confirmed
+diabetes, clinical eligibility~\cite{ada2024cvd} and treatment outside the visit.
+
+With the expanded mapping, the three omission rates were 39.8\%, 41.7\% and 95.6\% (638/1,602, 230/551 and 549/574),
+and no flag changed at a visit assessable under both mappings. The blood-pressure denominator gained 87 visits and lost 4.
+
+Against the HEARTS protocol, 689 of 1,358
+assessable treatment starts (50.7\%) used only protocol drugs. At SBP $\geq$160 or DBP $\geq$100\,mmHg
+without earlier PHC treatment, 830 of 1,404 assessable visits (59.1\%) had an antihypertensive recorded
+on the linked prescription. The estimate was 594/1,029 (57.7\%) when every linked prescription was created on the screening
+day and 387/764 (50.7\%) when every drug line had an exact formulation.
+Tenoloc 25\,mg appeared in 62 consultations. The manufacturer's insert lists 50- and 100-mg tablets, leaving the recorded strength unconfirmed~\cite{acmetenoloc}.
+
+The protocol's ingredient pattern matched 148 of 1,357 starting regimens (10.9\%), but 112 of 132 step-1 matches had no
+earlier raised reading. Requiring one left 36 (2.7\%). At 185 above-target follow-ups, 49 (26.5\%) recorded intensification
+or referral, and 4 (2.2\%) the protocol's next step.
+
+\subsection{Prediction of recorded prescribing}
+In the chronological evaluation, RxFormer reached a macro-AUROC of 0.871 (95\% CI 0.863--0.879) and a macro-AP of 0.501
+(Table~\ref{tab:classes}). Its macro-AUROC was 0.008 (0.003 to 0.014) above that of LightGBM with
+preset parameters, the closest comparator, and 0.013 (0.008 to 0.020) above that of the tuned LightGBM ensemble.
+The BiLSTM and logistic regression reached 0.851 and 0.845. One RxFormer seed reached 0.855, so the lead depended on averaging
+five. RxFormer's macro-AP exceeded that of either LightGBM model by at most 0.004, with intervals that included zero. Mean predicted rates were below observed rates for 13 of
+18 classes. On one thread of an Intel Core i9-12900K, the five-seed
+RxFormer took 6.8\,ms and the rules 39.3\,$\mu$s per consultation, excluding network transport and language models.
+
+In the patient-separated evaluation (Table~\ref{tab:performance}), LightGBM with character n-grams had the highest macro-AP
+of the individual models in validation and testing. Its test macro-AP exceeded RxFormer's by 0.009, with an interval that
+included zero, and its macro-AUROC by 0.008. RxFormer's macro-AP exceeded that of
+BiomedBERT with LoRA by 0.018. Removing complaint text lowered RxFormer's macro-AP by 0.202, about five times
+the 0.039 between the best and worst models that used text. Without the 46 late-order consultations,
+validation still selected LightGBM and the model order held, but its AUROC lead over RxFormer
+became 0.005 ($-$0.001 to 0.011). The order also held on labels with exact-formulation evidence. AUROC pooled over all known labels fell
+from 0.903 in 2017--2019 to 0.857 in 2020--2025 for RxFormer and from 0.903 to 0.865 for LightGBM.
+In exploratory analyses, averaging LightGBM and
+RxFormer raised macro-AP over LightGBM alone by 0.0065 (0.0004 to 0.0140), and masking advice-only orders changed it by 0.0018 ($-$0.0011 to 0.0074).
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{1.7pt}
+\renewcommand{\arraystretch}{1.05}
+\caption{Patient-separated drug-class prediction (expanded mapping)}
+\label{tab:performance}
+\input{generated/t2_performance.tex}
+\par\smallskip
+\begin{minipage}{\columnwidth}\footnotesize
+Validation used 2016 and testing 2017--2025 (2,732 consultations of 2,205 patients). Each patient's visits appear in one period
+only. Bold marks the best individual model in each column. Differences are on the test
+period and paired by patient resampling. The logistic difference uses the n-gram model.
+\end{minipage}
+\end{table}
+
+\begin{table*}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.08}
+\caption{Chronological drug-class prediction (initial mapping), with leading input and physician variation}
+\label{tab:classes}
+\input{generated/t3_classes.tex}
+\par\smallskip
+\begin{minipage}{\textwidth}\footnotesize
+Visits were split by date, and scores are not comparable with Table~\ref{tab:performance}. Classes are ordered by the number of
+positive test visits. The denominator counts visits with a known class label. AUROC intervals use patient resampling. Bold marks
+the higher AUROC of RxFormer and the EBM. The leading input has the largest share of mean absolute group Shapley attribution.
+The adjusted median odds ratio (MOR) measures residual variation between 48 physicians across all periods.
+\end{minipage}
+\end{table*}
+
+\begin{table}[t]
+\centering\scriptsize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.1}
+\caption{Medication lookup decisions (number of queries)}
+\label{tab:lookup}
+\input{generated/t4_lookup.tex}
+\par\smallskip
+\begin{minipage}{\columnwidth}\scriptsize
+Bold marks the best value in each column of a panel, including ties. Each + row adds a check to the row
+above it. The Panel A catalogue matcher shares rules with part of the answer key. Panel B accepts any
+registration matching the verified formulation and excludes the family with no exact source.
+\end{minipage}
+\end{table}
+
+\subsection{Class performance and model explanations}
+RxFormer had a higher AUROC than the EBM in 14 of 18 classes (Table~\ref{tab:classes}). It discriminated best for antidiabetics
+(0.957) and least well for calcium/vitamin~D (0.783). RxFormer gained most over the EBM for acid suppressants and calcium/vitamin~D, whereas the EBM better discriminated antimicrobial prescribing. Antiplatelet/nitrate had only 13 positive test consultations, so its estimate is imprecise.
+
+Complaint text had the largest attribution share in 15 of 18 classes and averaged 55\%. Vital signs led for
+antihypertensives and laboratory values for iron/folate and statins. Benzodiazepines drew on complaint text and vital signs and
+were co-prescribed with antihypertensives at 537 visits (lift 2.07).
+
+Grouped IG agreed with exact group Shapley values (median Pearson correlation 0.983 across 90 class--group pairs).
+On recorded-positive cases, withholding the eight highest-ranked tokens lowered the mean logit by 2.80 for IG,
+1.81 for cross-attention and 0.26 for random rankings. Agreement with LightGBM TreeSHAP ranged from 0.53 to 0.85
+(Spearman). After reinitialisation, median signed IG rank correlations ranged from $-$0.08 to 0.08 across
+the four tested classes. Median rank correlation for IG magnitudes reached 0.37.
+
+\subsection{Physician variation}
+After case-mix adjustment, MORs ranged from 1.75 (antihistamine/respiratory) to 3.66 (muscle relaxant/neuropathic)
+(Table~\ref{tab:classes}). The odds of prescribing the latter thus typically differed more than threefold between two
+physicians for the same recorded case. Adding physician identity to LightGBM raised cross-validated AUROC in every class,
+by 0.038 for acid suppressants and 0.012 for antihypertensives.
+
+\subsection{Retrieving a medicine and deciding whether to accept it}
+Among 33,084 registrations, the original lookup ranked the cited product first for 42/47 queries, vector search for 45/47, and spelling plus formulation fields for 47/47. All three placed it within five candidates for every query. The queries were 27 manufacturer-backed products and 20 catalogue combinations.
+
+In the 99-query pilot (Table~\ref{tab:lookup}, Panel~A), the catalogue matcher recovered all 47 answerable products. A second MedGemma pass endorsed all 52 of
+its initial errors. Explicit product checks removed every incorrect acceptance and cost each model one correct match. Each
+checked model made 0/99 incorrect acceptances (case-level 95\% Wilson interval 0--3.7\%) and 0/91 after we removed the two
+families seen in development. Qwen extracted the correct pairs on 27/27 manufacturer-backed cases but marked 25
+ambiguous when the shortlist also listed related products.
+For Antazol nasal drops, it found the product but treated 100\,mg/100\,mL and 0.1\% as conflicting strengths. Both equal the manufacturer's 1\,mg/mL~\cite{squareantazol}.\looseness=-1
+
+The two source readings agreed on 12/12 decisions. Of 11 scored families, nine had a supported formulation. Dysmen lacked a tablet strength and Onium paired the tablet form with a syrup strength. Tamen X lacked an exact source and was excluded. The original and routed searches each ranked 8/9 supported products first and 9/9 within five. MedPsy recovered Filwel Kids and Rivotril, which the catalogue rule deferred, but also selected products for Dysmen and Onium. The field check retained 3/9 supported products for either model (Panel~B).
+
+%======================================================================================================================
+\section{Discussion}
+%======================================================================================================================
+\emph{What the record can support shapes the audit.} Extending the drug mapping moved the antihypertensive omission rate by
+1.3 points. Counting only visits with a medication line moved it by 10.2 points, and requiring an earlier high reading removed
+about three-quarters of the HEARTS matches. In this cohort, the choice of eligible visits therefore mattered more than naming
+additional drugs. An audit should report flagged, unflagged and unassessable visits separately and show the evidence behind
+each flag.
+
+\emph{Agreement with prescribing does not establish appropriateness.} RxFormer led LightGBM by 0.008 in macro-AUROC in
+one evaluation and trailed it by 0.008 in the other, whereas removing complaint text cost 0.119. Physicians write these notes,
+and their timing relative to the order is unverified. The scores therefore describe completed consultations and do not support
+guidance before prescribing. Physicians also differed after adjustment, which unrecorded
+case mix may partly explain. A model trained on these records would reproduce those habits and any inappropriate patterns.
+
+\emph{Finding a product is easier than deciding to accept it.} Every supported product was among the five candidates, so the
+remaining risk lay in the decision to accept. Asking MedGemma to check its own answers caught none
+of its 52 errors, whereas explicit product checks removed them all and lost one correct match. The stricter field check
+deferred both incomplete entries but kept only three of nine supported products. Acceptance should rest on explicit rules that
+defer when the strength or form is missing and pass the entry to a reviewer.
+
+\emph{Running the audit on the server.} The rules and the five-seed RxFormer read records already on the server and took
+6.8\,ms or less per consultation on one CPU thread. Batch review would need no extra field traffic or special hardware. Scores fell in later years, so a deployed model needs monitoring.
+
+\emph{Limitations.} No clinician or pharmacist has reviewed the flags, so they mark PIP for review and do not establish
+prescribing errors. Indications, outside treatment and repeat readings were often unrecorded. Drug mapping was AI-assisted, and
+combination codes can hide ingredients. Only two additional families required deferral. The records come from one programme, and the service has not been evaluated in routine care. Clinicians and pharmacists should next review flagged and comparison visits.
+
+%======================================================================================================================
+\section{Conclusion}
+%======================================================================================================================
+In 13,688 PHC consultations, the choice of eligible visits and earlier blood-pressure readings changed prescribing estimates
+more than extending the drug mapping did. Models reproduced recorded drug classes mainly from complaint text, so
+their scores describe practice and cannot judge it. Registry search placed every supported product in its top five, but
+missing or conflicting fields led language models to unsupported selections. A server-side audit should show uncertain
+medicines and missing history and leave judgement to clinicians.
+
+\section*{Ethics and Data}
+The Institutional Review Board of Kyushu University for Clinical Trials approved the PHC study protocol (registry UMIN000033754). All participants gave informed consent before routine PHC screening. The relevant institutional review board approved research use of the de-identified data. The study followed applicable guidelines and regulations.
+
+\section*{Code Availability}
+The implementation and analysis code will be made publicly available upon publication.
+
+\section*{Acknowledgment}
+OpenAI Codex and Anthropic Claude assisted with drafting and editing all sections, analysis code, figures and tables. Both assisted with the two initial product-source transcriptions. The authors verified these and approved the reference decisions.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

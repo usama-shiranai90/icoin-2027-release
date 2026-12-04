@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "icoin-phc-prescribing"
+version = "0.1.0"
+requires-python = ">=3.11"
+description = "Research code for the ICOIN 2027 PHC prescribing audit"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

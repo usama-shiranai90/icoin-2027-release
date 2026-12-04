@@ -1,0 +1,11 @@
+{
+  "families": 12,
+  "both_read": 12,
+  "same_decision": 12,
+  "reference_status": {
+    "must_defer": 2,
+    "pending": 1,
+    "supported": 9
+  },
+  "reference_sha256": "29d425c3acb75c4be6b924e5e7b1d6422c3c3f0497175edf6b42ecb199b5de50"
+}

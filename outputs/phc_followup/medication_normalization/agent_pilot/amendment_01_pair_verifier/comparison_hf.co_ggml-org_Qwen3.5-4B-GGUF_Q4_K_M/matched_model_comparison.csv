@@ -1,0 +1,13 @@
+arm,measure,cases,medgemma_count,comparator_count
+A0n_no_llm_normalised,correct acceptance on answerable cases,47,47,47
+A0n_no_llm_normalised,false acceptance on abstain-expected cases,52,0,0
+A0n_no_llm_normalised,erroneous acceptance across all cases,99,0,0
+A1_extractor,correct acceptance on answerable cases,47,41,19
+A1_extractor,false acceptance on abstain-expected cases,52,46,2
+A1_extractor,erroneous acceptance across all cases,99,52,2
+A2_extractor_det_verifier,correct acceptance on answerable cases,47,29,10
+A2_extractor_det_verifier,false acceptance on abstain-expected cases,52,0,0
+A2_extractor_det_verifier,erroneous acceptance across all cases,99,0,0
+A2i_extractor_det_verifier_identity_only,correct acceptance on answerable cases,47,40,18
+A2i_extractor_det_verifier_identity_only,false acceptance on abstain-expected cases,52,0,0
+A2i_extractor_det_verifier_identity_only,erroneous acceptance across all cases,99,0,0

@@ -1,0 +1,3 @@
+component,latency_ms_p50,cpu,threads_single_request
+"RxFormer, 5 seeds",6.750550004653633,"Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",1
+"explicit criteria (14 rules, whole cohort)",0.039258007012407795,"Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",1
